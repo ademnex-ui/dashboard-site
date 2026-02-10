@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #e5e5e5;
+            overflow-x: hidden;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background: #111111;
+            border-right: 1px solid #222;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 32px;
+            color: #C6FF00;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin-bottom: 4px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #888;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: #1a1a1a;
+            color: #e5e5e5;
+        }
+
+        .nav-item.active {
+            background: #1a1a1a;
+            color: #C6FF00;
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 240px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: #111111;
+            border-bottom: 1px solid #222;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .top-bar-left h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .top-bar-left p {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #1a1a1a;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid #222;
+        }
+
+        .search-box input {
+            background: none;
+            border: none;
+            outline: none;
+            color: #e5e5e5;
+            font-size: 14px;
+            width: 200px;
+        }
+
+        .search-box svg {
+            width: 18px;
+            height: 18px;
+            stroke: #666;
+        }
+
+        .clock {
+            font-size: 14px;
+            font-weight: 500;
+            color: #C6FF00;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Content Area */
+        .content {
+            padding: 32px;
+            flex: 1;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: #111111;
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        /* Stat Cards */
+        .stat-card {
+            background: #111111;
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #C6FF00;
+            margin: 8px 0;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-change {
+            font-size: 13px;
+            color: #4ade80;
+            margin-top: 8px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary {
+            background: #C6FF00;
+            color: #0a0a0a;
+        }
+
+        .btn-primary:hover {
+            background: #d4ff33;
+        }
+
+        .btn-secondary {
+            background: #1a1a1a;
+            color: #e5e5e5;
+            border: 1px solid #333;
+        }
+
+        .btn-secondary:hover {
+            background: #222;
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #222;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        th:hover {
+            color: #C6FF00;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #1a1a1a;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #0f0f0f;
+        }
+
+        .checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #C6FF00;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge-todo {
+            background: #1e3a8a;
+            color: #93c5fd;
+        }
+
+        .badge-in-progress {
+            background: #854d0e;
+            color: #fde047;
+        }
+
+        .badge-done {
+            background: #14532d;
+            color: #86efac;
+        }
+
+        .badge-low {
+            background: #1a1a1a;
+            color: #888;
+        }
+
+        .badge-medium {
+            background: #854d0e;
+            color: #fde047;
+        }
+
+        .badge-high {
+            background: #7f1d1d;
+            color: #fca5a5;
+        }
+
+        /* Project Cards */
+        .project-card {
+            background: #111111;
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 16px;
+        }
+
+        .project-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .project-tasks {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #1a1a1a;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #C6FF00;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #111111;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 32px;
+            width: 500px;
+            max-width: 90%;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 24px;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+        }
+
+        .close-modal:hover {
+            background: #1a1a1a;
+            color: #e5e5e5;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #e5e5e5;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #e5e5e5;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            border-color: #C6FF00;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #888;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            border-color: #C6FF00;
+            color: #C6FF00;
+        }
+
+        .filter-btn.active {
+            background: #C6FF00;
+            color: #0a0a0a;
+            border-color: #C6FF00;
+        }
+
+        /* Notes Editor */
+        .notes-editor {
+            background: #111111;
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 24px;
+            min-height: 500px;
+        }
+
+        .notes-editor textarea {
+            width: 100%;
+            height: 450px;
+            background: none;
+            border: none;
+            color: #e5e5e5;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Settings */
+        .settings-section {
+            background: #111111;
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .settings-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        /* Upcoming Tasks Widget */
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-info {
+            flex: 1;
+        }
+
+        .task-name {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .task-meta {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 24px;
+        }
+
+        .pagination button {
+            padding: 8px 12px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            color: #e5e5e5;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .pagination button:hover {
+            background: #222;
+        }
+
+        .pagination button.active {
+            background: #C6FF00;
+            color: #0a0a0a;
+            border-color: #C6FF00;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+                padding: 24px 8px;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+
+            .nav-item span {
+                display: none;
+            }
+
+            .logo span {
+                display: none;
+            }
+
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .top-bar {
+                padding: 16px;
+            }
+
+            .content {
+                padding: 16px;
+            }
+
+            .search-box {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" width="24" height="24">
+                    <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" fill="none" stroke-width="2"/>
+                    <path d="M9 9h6M9 15h6" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <span>Dashboard</span>
+            </div>
+            <nav>
+                <div class="nav-item active" data-page="home">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    <span>Home</span>
+                </div>
+                <div class="nav-item" data-page="tasks">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9 11l3 3L22 4"/>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                    </svg>
+                    <span>Tasks</span>
+                </div>
+                <div class="nav-item" data-page="projects">
+                    <svg viewBox="0 0 24 24">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/>
+                        <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                    <span>Projects</span>
+                </div>
+                <div class="nav-item" data-page="notes">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                    <span>Notes</span>
+                </div>
+                <div class="nav-item" data-page="settings">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 1v6m0 6v6m8.66-15.66l-4.24 4.24m-5.66 5.66l-4.24 4.24M23 12h-6m-6 0H1m20.66 8.66l-4.24-4.24m-5.66-5.66l-4.24-4.24"/>
+                    </svg>
+                    <span>Settings</span>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="top-bar-left">
+                    <h1 id="page-title">Home</h1>
+                    <p id="page-date"></p>
+                </div>
+                <div class="top-bar-right">
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="m21 21-4.35-4.35"/>
+                        </svg>
+                        <input type="text" placeholder="Search...">
+                    </div>
+                    <div class="clock" id="clock"></div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content">
+                <!-- Home Page -->
+                <div class="page active" id="home-page">
+                    <div class="grid-3" style="margin-bottom: 24px;">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Tasks</div>
+                            <div class="stat-value" id="total-tasks">0</div>
+                            <div class="stat-change">↑ 12% from last week</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Completed</div>
+                            <div class="stat-value" id="completed-tasks">0</div>
+                            <div class="stat-change">↑ 8% from last week</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Productivity</div>
+                            <div class="stat-value" id="productivity">0%</div>
+                            <div class="stat-change">↑ 3% from last week</div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div>
+                            <div class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <div class="card-title">Weekly Progress</div>
+                                        <div class="card-subtitle">Tasks completed per day</div>
+                                    </div>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="weekly-chart"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <div class="card-title">Project Distribution</div>
+                                        <div class="card-subtitle">Tasks by project</div>
+                                    </div>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="project-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="card-title">Today's Tasks</div>
+                                </div>
+                                <div id="today-tasks"></div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="card-title">Upcoming Deadlines</div>
+                                </div>
+                                <div id="upcoming-tasks"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tasks Page -->
+                <div class="page" id="tasks-page">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">All Tasks</div>
+                            <button class="btn btn-primary" onclick="app.openTaskModal()">Add Task</button>
+                        </div>
+
+                        <div class="filters">
+                            <button class="filter-btn active" data-filter="all">All</button>
+                            <button class="filter-btn" data-filter="todo">To Do</button>
+                            <button class="filter-btn" data-filter="in-progress">In Progress</button>
+                            <button class="filter-btn" data-filter="done">Done</button>
+                        </div>
+
+                        <div class="table-container">
+                            <table id="tasks-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 40px;"></th>
+                                        <th data-sort="title">Task</th>
+                                        <th data-sort="status">Status</th>
+                                        <th data-sort="priority">Priority</th>
+                                        <th data-sort="deadline">Deadline</th>
+                                        <th data-sort="project">Project</th>
+                                        <th style="width: 80px;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tasks-tbody"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="pagination" id="tasks-pagination"></div>
+                    </div>
+                </div>
+
+                <!-- Projects Page -->
+                <div class="page" id="projects-page">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Active Projects</div>
+                        </div>
+                        <div id="projects-list"></div>
+                    </div>
+                </div>
+
+                <!-- Notes Page -->
+                <div class="page" id="notes-page">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Personal Notes</div>
+                            <button class="btn btn-primary" onclick="app.saveNotes()">Save Notes</button>
+                        </div>
+                        <div class="notes-editor">
+                            <textarea id="notes-textarea" placeholder="Start typing your notes..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Page -->
+                <div class="page" id="settings-page">
+                    <div class="settings-section">
+                        <div class="settings-title">User Profile</div>
+                        <div class="form-group">
+                            <label class="form-label">Name</label>
+                            <input type="text" class="form-input" id="user-name" placeholder="Enter your name">
+                        </div>
+                        <button class="btn btn-primary" onclick="app.saveSettings()">Save Settings</button>
+                    </div>
+
+                    <div class="settings-section">
+                        <div class="settings-title">Theme</div>
+                        <div class="form-group">
+                            <label class="form-label">Color Scheme</label>
+                            <select class="form-select" id="theme-select">
+                                <option value="dark">Dark (Default)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Task Modal -->
+    <div class="modal" id="task-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-title">Add Task</h2>
+                <button class="close-modal" onclick="app.closeTaskModal()">×</button>
+            </div>
+            <form id="task-form" onsubmit="app.saveTask(event)">
+                <div class="form-group">
+                    <label class="form-label">Title</label>
+                    <input type="text" class="form-input" id="task-title" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-textarea" id="task-description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Project</label>
+                    <select class="form-select" id="task-project">
+                        <option value="bizclaw.ru">bizclaw.ru</option>
+                        <option value="UGC Course">UGC Course</option>
+                        <option value="AI Bot Профрешение">AI Bot Профрешение</option>
+                        <option value="TG Monitoring">TG Monitoring</option>
+                        <option value="Dashboard">Dashboard</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Priority</label>
+                    <select class="form-select" id="task-priority">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Deadline</label>
+                    <input type="date" class="form-input" id="task-deadline">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" id="task-status">
+                        <option value="todo">To Do</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="done">Done</option>
+                    </select>
+                </div>
+                <input type="hidden" id="task-id">
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Save Task</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const app = {
+            currentPage: 'home',
+            currentFilter: 'all',
+            currentSort: { field: 'deadline', order: 'asc' },
+            currentTaskPage: 1,
+            tasksPerPage: 10,
+            editingTaskId: null,
+            charts: {},
+
+            init() {
+                this.loadData();
+                this.setupEventListeners();
+                this.updateClock();
+                this.updateDate();
+                this.renderPage();
+                setInterval(() => this.updateClock(), 1000);
+            },
+
+            loadData() {
+                const defaults = {
+                    tasks: [
+                        {
+                            id: Date.now() + 1,
+                            title: 'Implement authentication',
+                            description: 'Add login and registration',
+                            project: 'Dashboard',
+                            priority: 'high',
+                            deadline: this.getDateString(1),
+                            status: 'in-progress'
+                        },
+                        {
+                            id: Date.now() + 2,
+                            title: 'Design landing page',
+                            description: 'Create mockups and wireframes',
+                            project: 'bizclaw.ru',
+                            priority: 'medium',
+                            deadline: this.getDateString(3),
+                            status: 'todo'
+                        },
+                        {
+                            id: Date.now() + 3,
+                            title: 'Record video lectures',
+                            description: 'Module 1-3',
+                            project: 'UGC Course',
+                            priority: 'high',
+                            deadline: this.getDateString(2),
+                            status: 'in-progress'
+                        },
+                        {
+                            id: Date.now() + 4,
+                            title: 'Train AI model',
+                            description: 'Test with new dataset',
+                            project: 'AI Bot Профрешение',
+                            priority: 'medium',
+                            deadline: this.getDateString(5),
+                            status: 'todo'
+                        },
+                        {
+                            id: Date.now() + 5,
+                            title: 'Setup monitoring dashboard',
+                            description: 'Configure alerts',
+                            project: 'TG Monitoring',
+                            priority: 'low',
+                            deadline: this.getDateString(7),
+                            status: 'done'
+                        }
+                    ],
+                    notes: '',
+                    settings: {
+                        name: 'User',
+                        theme: 'dark'
+                    }
+                };
+
+                this.data = {
+                    tasks: JSON.parse(localStorage.getItem('tasks') || JSON.stringify(defaults.tasks)),
+                    notes: localStorage.getItem('notes') || defaults.notes,
+                    settings: JSON.parse(localStorage.getItem('settings') || JSON.stringify(defaults.settings))
+                };
+            },
+
+            saveData() {
+                localStorage.setItem('tasks', JSON.stringify(this.data.tasks));
+                localStorage.setItem('notes', this.data.notes);
+                localStorage.setItem('settings', JSON.stringify(this.data.settings));
+            },
+
+            getDateString(daysFromNow) {
+                const date = new Date();
+                date.setDate(date.getDate() + daysFromNow);
+                return date.toISOString().split('T')[0];
+            },
+
+            setupEventListeners() {
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        const page = e.currentTarget.dataset.page;
+                        this.navigateTo(page);
+                    });
+                });
+
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                        e.currentTarget.classList.add('active');
+                        this.currentFilter = e.currentTarget.dataset.filter;
+                        this.currentTaskPage = 1;
+                        this.renderTasksTable();
+                    });
+                });
+
+                document.querySelectorAll('th[data-sort]').forEach(th => {
+                    th.addEventListener('click', (e) => {
+                        const field = e.currentTarget.dataset.sort;
+                        if (this.currentSort.field === field) {
+                            this.currentSort.order = this.currentSort.order === 'asc' ? 'desc' : 'asc';
+                        } else {
+                            this.currentSort.field = field;
+                            this.currentSort.order = 'asc';
+                        }
+                        this.renderTasksTable();
+                    });
+                });
+            },
+
+            updateClock() {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false,
+                    timeZone: 'Europe/Moscow'
+                });
+                document.getElementById('clock').textContent = timeString + ' MSK';
+            },
+
+            updateDate() {
+                const now = new Date();
+                const dateString = now.toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+                document.getElementById('page-date').textContent = dateString;
+            },
+
+            navigateTo(page) {
+                this.currentPage = page;
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.toggle('active', item.dataset.page === page);
+                });
+                document.querySelectorAll('.page').forEach(p => {
+                    p.classList.toggle('active', p.id === page + '-page');
+                });
+                
+                const titles = {
+                    home: 'Home',
+                    tasks: 'Tasks',
+                    projects: 'Projects',
+                    notes: 'Notes',
+                    settings: 'Settings'
+                };
+                document.getElementById('page-title').textContent = titles[page];
+                
+                this.renderPage();
+            },
+
+            renderPage() {
+                switch (this.currentPage) {
+                    case 'home':
+                        this.renderHomePage();
+                        break;
+                    case 'tasks':
+                        this.renderTasksTable();
+                        break;
+                    case 'projects':
+                        this.renderProjectsPage();
+                        break;
+                    case 'notes':
+                        this.renderNotesPage();
+                        break;
+                    case 'settings':
+                        this.renderSettingsPage();
+                        break;
+                }
+            },
+
+            renderHomePage() {
+                const tasks = this.data.tasks;
+                const total = tasks.length;
+                const completed = tasks.filter(t => t.status === 'done').length;
+                const productivity = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+                document.getElementById('total-tasks').textContent = total;
+                document.getElementById('completed-tasks').textContent = completed;
+                document.getElementById('productivity').textContent = productivity + '%';
+
+                this.renderTodayTasks();
+                this.renderUpcomingTasks();
+                this.renderWeeklyChart();
+                this.renderProjectChart();
+            },
+
+            renderTodayTasks() {
+                const today = new Date().toISOString().split('T')[0];
+                const todayTasks = this.data.tasks.filter(t => t.deadline === today && t.status !== 'done');
+                
+                const html = todayTasks.length > 0 
+                    ? todayTasks.map(task => `
+                        <div class="task-item">
+                            <input type="checkbox" class="checkbox" ${task.status === 'done' ? 'checked' : ''} 
+                                onchange="app.toggleTask('${task.id}')">
+                            <div class="task-info">
+                                <div class="task-name">${task.title}</div>
+                                <div class="task-meta">${task.project} • ${task.priority}</div>
+                            </div>
+                            <span class="badge badge-${task.priority}">${task.priority}</span>
+                        </div>
+                    `).join('')
+                    : '<div style="text-align: center; padding: 20px; color: #666;">No tasks for today</div>';
+                
+                document.getElementById('today-tasks').innerHTML = html;
+            },
+
+            renderUpcomingTasks() {
+                const today = new Date();
+                const upcoming = this.data.tasks
+                    .filter(t => {
+                        const deadline = new Date(t.deadline);
+                        return deadline > today && t.status !== 'done';
+                    })
+                    .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
+                    .slice(0, 5);
+                
+                const html = upcoming.length > 0
+                    ? upcoming.map(task => `
+                        <div class="task-item">
+                            <div class="task-info">
+                                <div class="task-name">${task.title}</div>
+                                <div class="task-meta">${task.project} • ${this.formatDate(task.deadline)}</div>
+                            </div>
+                            <span class="badge badge-${task.priority}">${task.priority}</span>
+                        </div>
+                    `).join('')
+                    : '<div style="text-align: center; padding: 20px; color: #666;">No upcoming deadlines</div>';
+                
+                document.getElementById('upcoming-tasks').innerHTML = html;
+            },
+
+            renderWeeklyChart() {
+                const ctx = document.getElementById('weekly-chart');
+                if (!ctx) return;
+
+                if (this.charts.weekly) {
+                    this.charts.weekly.destroy();
+                }
+
+                const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                const data = days.map(() => Math.floor(Math.random() * 10) + 5);
+
+                this.charts.weekly = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: days,
+                        datasets: [{
+                            label: 'Tasks Completed',
+                            data: data,
+                            backgroundColor: '#C6FF00',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: '#1a1a1a' },
+                                ticks: { color: '#666' }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: '#666' }
+                            }
+                        }
+                    }
+                });
+            },
+
+            renderProjectChart() {
+                const ctx = document.getElementById('project-chart');
+                if (!ctx) return;
+
+                if (this.charts.project) {
+                    this.charts.project.destroy();
+                }
+
+                const projects = {};
+                this.data.tasks.forEach(task => {
+                    projects[task.project] = (projects[task.project] || 0) + 1;
+                });
+
+                const labels = Object.keys(projects);
+                const data = Object.values(projects);
+                const colors = ['#C6FF00', '#4ade80', '#fbbf24', '#f87171', '#a78bfa'];
+
+                this.charts.project = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: data,
+                            backgroundColor: colors.slice(0, labels.length),
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { color: '#e5e5e5', padding: 15 }
+                            }
+                        }
+                    }
+                });
+            },
+
+            renderTasksTable() {
+                let tasks = this.data.tasks;
+
+                if (this.currentFilter !== 'all') {
+                    tasks = tasks.filter(t => t.status === this.currentFilter);
+                }
+
+                tasks.sort((a, b) => {
+                    const field = this.currentSort.field;
+                    const order = this.currentSort.order;
+                    let aVal = a[field];
+                    let bVal = b[field];
+                    
+                    if (field === 'deadline') {
+                        aVal = new Date(aVal);
+                        bVal = new Date(bVal);
+                    }
+                    
+                    if (aVal < bVal) return order === 'asc' ? -1 : 1;
+                    if (aVal > bVal) return order === 'asc' ? 1 : -1;
+                    return 0;
+                });
+
+                const totalPages = Math.ceil(tasks.length / this.tasksPerPage);
+                const start = (this.currentTaskPage - 1) * this.tasksPerPage;
+                const end = start + this.tasksPerPage;
+                const pageTasks = tasks.slice(start, end);
+
+                const tbody = document.getElementById('tasks-tbody');
+                tbody.innerHTML = pageTasks.map(task => `
+                    <tr>
+                        <td>
+                            <input type="checkbox" class="checkbox" ${task.status === 'done' ? 'checked' : ''} 
+                                onchange="app.toggleTask('${task.id}')">
+                        </td>
+                        <td>
+                            <strong>${task.title}</strong>
+                            ${task.description ? '<br><small style="color: #666;">' + task.description + '</small>' : ''}
+                        </td>
+                        <td><span class="badge badge-${task.status}">${task.status}</span></td>
+                        <td><span class="badge badge-${task.priority}">${task.priority}</span></td>
+                        <td>${this.formatDate(task.deadline)}</td>
+                        <td>${task.project}</td>
+                        <td>
+                            <button class="btn-secondary" style="padding: 6px 12px; font-size: 12px; margin-right: 4px;" 
+                                onclick="app.editTask('${task.id}')">Edit</button>
+                            <button class="btn-secondary" style="padding: 6px 12px; font-size: 12px; color: #f87171;" 
+                                onclick="app.deleteTask('${task.id}')">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                this.renderPagination(totalPages);
+            },
+
+            renderPagination(totalPages) {
+                const pagination = document.getElementById('tasks-pagination');
+                if (totalPages <= 1) {
+                    pagination.innerHTML = '';
+                    return;
+                }
+
+                let html = `
+                    <button ${this.currentTaskPage === 1 ? 'disabled' : ''} 
+                        onclick="app.changePage(${this.currentTaskPage - 1})">Previous</button>
+                `;
+
+                for (let i = 1; i <= totalPages; i++) {
+                    html += `
+                        <button class="${i === this.currentTaskPage ? 'active' : ''}" 
+                            onclick="app.changePage(${i})">${i}</button>
+                    `;
+                }
+
+                html += `
+                    <button ${this.currentTaskPage === totalPages ? 'disabled' : ''} 
+                        onclick="app.changePage(${this.currentTaskPage + 1})">Next</button>
+                `;
+
+                pagination.innerHTML = html;
+            },
+
+            changePage(page) {
+                this.currentTaskPage = page;
+                this.renderTasksTable();
+            },
+
+            renderProjectsPage() {
+                const projects = ['bizclaw.ru', 'UGC Course', 'AI Bot Профрешение', 'TG Monitoring', 'Dashboard'];
+                const projectStats = projects.map(project => {
+                    const tasks = this.data.tasks.filter(t => t.project === project);
+                    const completed = tasks.filter(t => t.status === 'done').length;
+                    const total = tasks.length;
+                    const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
+                    return { project, total, completed, progress };
+                });
+
+                const html = projectStats.map(({ project, total, completed, progress }) => `
+                    <div class="project-card">
+                        <div class="project-header">
+                            <div>
+                                <div class="project-title">${project}</div>
+                                <div class="project-tasks">${completed} / ${total} tasks completed</div>
+                            </div>
+                            <div style="font-size: 24px; font-weight: 700; color: #C6FF00;">${progress}%</div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${progress}%"></div>
+                        </div>
+                    </div>
+                `).join('');
+
+                document.getElementById('projects-list').innerHTML = html;
+            },
+
+            renderNotesPage() {
+                document.getElementById('notes-textarea').value = this.data.notes;
+            },
+
+            renderSettingsPage() {
+                document.getElementById('user-name').value = this.data.settings.name;
+                document.getElementById('theme-select').value = this.data.settings.theme;
+            },
+
+            openTaskModal() {
+                this.editingTaskId = null;
+                document.getElementById('modal-title').textContent = 'Add Task';
+                document.getElementById('task-form').reset();
+                document.getElementById('task-modal').classList.add('active');
+            },
+
+            closeTaskModal() {
+                document.getElementById('task-modal').classList.remove('active');
+            },
+
+            editTask(id) {
+                const task = this.data.tasks.find(t => t.id == id);
+                if (!task) return;
+
+                this.editingTaskId = id;
+                document.getElementById('modal-title').textContent = 'Edit Task';
+                document.getElementById('task-id').value = id;
+                document.getElementById('task-title').value = task.title;
+                document.getElementById('task-description').value = task.description;
+                document.getElementById('task-project').value = task.project;
+                document.getElementById('task-priority').value = task.priority;
+                document.getElementById('task-deadline').value = task.deadline;
+                document.getElementById('task-status').value = task.status;
+                document.getElementById('task-modal').classList.add('active');
+            },
+
+            saveTask(e) {
+                e.preventDefault();
+                
+                const task = {
+                    id: this.editingTaskId || Date.now(),
+                    title: document.getElementById('task-title').value,
+                    description: document.getElementById('task-description').value,
+                    project: document.getElementById('task-project').value,
+                    priority: document.getElementById('task-priority').value,
+                    deadline: document.getElementById('task-deadline').value,
+                    status: document.getElementById('task-status').value
+                };
+
+                if (this.editingTaskId) {
+                    const index = this.data.tasks.findIndex(t => t.id == this.editingTaskId);
+                    this.data.tasks[index] = task;
+                } else {
+                    this.data.tasks.push(task);
+                }
+
+                this.saveData();
+                this.closeTaskModal();
+                this.renderPage();
+            },
+
+            deleteTask(id) {
+                if (confirm('Are you sure you want to delete this task?')) {
+                    this.data.tasks = this.data.tasks.filter(t => t.id != id);
+                    this.saveData();
+                    this.renderPage();
+                }
+            },
+
+            toggleTask(id) {
+                const task = this.data.tasks.find(t => t.id == id);
+                if (task) {
+                    task.status = task.status === 'done' ? 'todo' : 'done';
+                    this.saveData();
+                    this.renderPage();
+                }
+            },
+
+            saveNotes() {
+                this.data.notes = document.getElementById('notes-textarea').value;
+                this.saveData();
+                alert('Notes saved successfully!');
+            },
+
+            saveSettings() {
+                this.data.settings.name = document.getElementById('user-name').value;
+                this.data.settings.theme = document.getElementById('theme-select').value;
+                this.saveData();
+                alert('Settings saved successfully!');
+            },
+
+            formatDate(dateString) {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
